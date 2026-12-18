@@ -37,50 +37,57 @@
     .banner {
       display  : block;
       position : static;
-      margin   : 0 auto 12px auto;
+      margin   : 0 auto 6px auto;
     }
 
     .banner-drawer {
-      margin : 0 -10px;
-      height : 225px;
+      width      : 100%;
+      height     : 225px;
+      object-fit : cover;
     }
 
     .banner-detail {
-      height : 600px;
+      width      : auto;
+      height     : auto;
+      max-width  : 100%;
+      max-height : 600px;
     }
 
     .body {
       position    : static;
       display     : block;
-      margin      : 0 12px 32px 12px;
+      margin      : 0 12px 12px 12px;
       font-family : 'Barlow';
       font-size   : 16px;
       line-height : 22px;
       color       : #78553a;
-      text-align  : left;
+      text-align  : justify;
+      max-height  : calc(100vh - 500px);
+      overflow    : hidden;
     }
 
     .image-disclaimer {
       position    : static;
       display     : block;
-      margin      : 0 12px 32px 12px;
+      margin      : 0 12px 12px 12px;
       font-family : 'Barlow';
       font-style  : italic;
       font-size   : 14px;
       line-height : 22px;
       color       : #D3D3D3;
-      text-align  : left;
+      text-align  : right;
     }
 
     .detail-body {
       position    : static;
       display     : block;
-      margin      : 0 100px 32px 100px;
+      margin      : 0 auto 32px auto;
+      max-width   : 800px;
       font-family : 'Barlow';
       font-size   : 16px;
       line-height : 22px;
       color       : #78553a;
-      text-align  : center;
+      text-align  : justify;
 
     }
 
@@ -98,14 +105,69 @@
       cursor           : pointer;
       text-decoration  : none;
     }
+
     .button:hover {
       background-color : #9d7d3f;
+    }
+
+    .button-close-action {
+      margin-top : 0;
+    }
+
+    .more {
+      display       : inline-block;
+      margin        : 0 24px 24px 24px;
+      font-family   : 'Merriweather';
+      font-size     : 16px;
+      font-weight   : 700;
+      letter-spacing: 0.02em;
+      color         : #78553a;
+      cursor        : pointer;
+      text-decoration: none;
+    }
+
+    .more:hover {
+      color : #9d7d3f;
+    }
+
+    .drawer-actions {
+      display         : flex;
+      justify-content : space-between;
+      margin          : 0 24px 24px 24px;
+    }
+
+    .drawer-actions .more {
+      margin          : 0;
+    }
+
+    .detail .more {
+      display       : block;
+      margin        : 0 auto 24px auto;
+      text-align    : center;
+      width         : fit-content;
+    }
+
+    .drawer .button-close-action {
+      position    : absolute;
+      bottom      : 0;
+      left        : 0;
+      width       : 100%;
+      box-sizing  : border-box;
+      margin      : 0;
+      border-radius: 0;
+      padding     : 28px 14px;
+      font-family : "Merriweather";
+      z-index     : 10;
+    }
+
+    .drawer {
+      padding-bottom: 80px;
     }
 
     .button-close {
       position : absolute;
       display  : block;
-      inset    : 20px 10px auto auto;
+      inset    : 20px 20px auto auto;
       width    : 21px;
       height   : 21px;
       color    : #000000;
@@ -134,8 +196,8 @@
       display          : block;
       inset            : 0 auto 0 0;
       width            : 375px;
-      padding          : 0 0 50px 10px;
-      overflow-y       : scroll;
+      padding          : 0 0 50px 0;
+      overflow-y       : hidden;
       background-color : #f8f6f1;
       text-align       : justify;
       box-shadow       : 0 2px 4px rgba(0, 0, 0, .6);
@@ -147,11 +209,11 @@
       position         : fixed;
       display          : block;
       inset            : 0 0 0 0; /* 420px for original design */
-      overflow-y       : scroll;
+      overflow-y       : auto;
       background-color : #f8f6f1;
       text-align       : justify;
       transition       : all 200ms ease-in-out;
-      padding          : 0 0 50px 10px;
+      padding          : 0 0 50px 0;
     }
 
     .map {
@@ -162,7 +224,8 @@
     .title {
       position    : static;
       display     : block;
-      margin      : 0 0 12px 0;
+      padding     : 4px;
+      margin      : 12px 0 12px 0;
       font-family : 'Merriweather';
       font-size   : 36px;
       font-weight : 400;
@@ -184,7 +247,7 @@
       pointer-events   : none;
     }
 
-    #legend-container{
+    #legend-container {
       position       : fixed;
       display        : flex;
       flex-direction : column;
@@ -192,12 +255,34 @@
       inset          : 10px 10px auto auto;
     }
 
+    @media (max-width: 640px) {
+      #legend-container {
+        inset        : 10px;
+        pointer-events: none;
+      }
+      #legend-container * {
+        pointer-events: auto;
+      }
+      .drawer {
+        width          : 100%;
+        box-shadow     : none;
+        padding-bottom : 80px;
+      }
+      .drawer .button-close {
+        display    : none;
+      }
+
+      .image-disclaimer {
+        display    : none;
+      }
+    }
+
     #legend {
       background-color : #D9C0A3;
       color            : #433725;
       cursor           : pointer;
       padding          : 18px;
-      width            :100%;
+      width            : 100%;
       border           : none;
       text-align       : left;
       outline          : none;
@@ -209,14 +294,14 @@
     }
 
     #legend:after {
-      content     : '\f106';
+      content     : '\f107';
       font-family : "fontawesome";
       font-size   : 20px;
       float       : right;
     }
 
     #legend.active:after {
-      content : '\f107';
+      content : '\f106';
     }
 
     .legend.active, #legend:hover {
@@ -224,7 +309,8 @@
     }
 
     #legend-content {
-      padding          : 0 18px;
+      width            : 100%;
+      padding          : 0 18px 0 18px;
       height           : 0;
       overflow         : hidden;
       transition       : height 0.2s ease-out;
@@ -233,20 +319,20 @@
     }
 
     .legend-item {
+      margin         : 12px 0;
       font-family    : "Merriweather";
       font-size      : 14px;
       letter-spacing : 0.5px;
-      color          : #78553a;
-      cursor         : pointer;
+      color          : #78553a;      
     }
 
-    .legend-badge {
+    .landmark-badge {
       display          : inline-block;
       vertical-align   : middle;
-      width            : 25px;
-      height           : 25px;
-      margin           : 0 5px 5px 0;
-      border-radius    : 25px;
+      width            : 22px;
+      height           : 22px;
+      margin           : 0 5px 3px 0;
+      border-radius    : 22px;
       background-color : lightgray;
       border-color     : #8A7E76;
       border-width     : 1.5px;
@@ -254,7 +340,7 @@
       cursor           : pointer;
     }
 
-    .legend-item:hover .legend-badge {
+    .legend-item:hover .landmark-badge {
       border-width     : 2px;
     }
 
@@ -290,21 +376,69 @@
       background-color : #9B6D35;
     }
 
-    .satellite.active {
-      background-color : #000000;
-    }
-
-    .native-lands.active {
-      background-color : #946524;
-    }
-
     .transportation-energy.active {
       background-color : #777777;
     }
 
-    .satellite{
-      margin-top: 10px;
-      margin-left: 18px;
+    .overlay-badge {
+      display          : inline-block;
+      vertical-align   : middle;
+      width            : 22px;
+      height           : 22px;
+      margin           : 0 0 0 8px;
+      border-radius    : 4px;
+      background-color : lightgray;
+      border-color     : #8A7E76;
+      border-width     : 1.5px;
+      border-style     : solid;
+      cursor           : pointer;
+    }
+
+    .overlay-content {
+      position        : fixed;
+      bottom          : 30px;
+      right           : 0;
+      display         : flex;
+      justify-content : flex-end;
+      align-items     : center;
+      padding         : 8px 12px 8px 5px;
+      width           : 273.417px;
+      box-sizing      : border-box;
+      background-color: rgba(255, 255, 255, 0.5);
+      border-radius   : 4px 4px 0 0;
+      z-index         : 5;
+      white-space     : nowrap;
+    }
+
+    .overlay-item {
+      margin-left    : 10px;
+      font-family    : "Merriweather";
+      font-size      : 14px;
+      letter-spacing : 0.5px;
+      color          : #78553a;
+      display        : flex;
+      align-items    : center;
+    }
+
+    @media (max-width: 640px) {
+      .overlay-content {
+        position   : fixed;
+        bottom     : 0;
+        left       : 0;
+        right      : 0;
+        width      : 100%;
+        border-radius: 0;
+        padding    : 8px 10px;
+        justify-content: center;
+      }
+    }
+
+    .satellite.active {
+      background-color : #946524;
+    }
+
+    .native-lands.active {
+      background-color : #946524;
     }
 
     .white-border {
@@ -325,10 +459,11 @@
 
     .scollable {
       scrollbar-width : thin;
-      scrollbar-color : #CFBBA0 #f8f6f1;
+      scrollbar-color : #CFBBA0 #78553a;
     }
     .scrollable::-webkit-scrollbar {
       width : 10px;
+      background-color   : #78553a;
     }
     .scrollable::-webkit-scrollbar-thumb {
       background-color : #f8f6f1;
@@ -369,14 +504,14 @@
       elem = document.createElement('div');
       elem.className = 'slide drawer scrollable'
       elem.innerHTML =
-       `<svg id="drawer-close-button" class="button-close" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-          <path id="drawer-close-button" d="M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z"/>
-        </svg>
-        <img id="drawer-banner" class="banner banner-drawer actionable" src="${heroimg}">
-        <div class="image-disclaimer">*click image to expand</div>
+       `<img id="drawer-banner" class="banner banner-drawer actionable" src="${heroimg}">
         <div class="title">${title}</div>
         <div class="body">${description}</div>
-        <a class="button" href="${link}" target="_blank">View More</a>`;
+        <div class="drawer-actions">
+          <a class="more" id="detail-open">Read More</a>
+          <a class="more" href="${link}" target="_blank">Visit the Website</a>
+        </div>
+        <a class="button button-close-action" id="drawer-bottom-close">Close</a>`;
       return elem;
     };
 
@@ -389,7 +524,8 @@
           <path id="detail-close-button" d="M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z"/>
         </svg>
         <div class="title">${title}</div>
-        <div class="detail-body">${description}</div>`;
+        <div class="detail-body">${description}</div>
+        <a class="more" href="${link}" target="_blank">Visit the Website</a>`;
       return elem;
     };
 
@@ -438,7 +574,7 @@
         if (content.style.height){
           content.style.height = null;
         } else {
-          content.style.height = content.scrollHeight + 18 + "px";
+          content.style.height = "364px";
         }
       });
 
@@ -466,7 +602,10 @@
 
       map.on('click', (e) => {
         removeChildren(container);
-        for (const feature of map.queryRenderedFeatures(e.point, {layers: layers})) {
+        removeChildren(overlay);
+        const features = map.queryRenderedFeatures(e.point, {layers: layers});
+        if (features.length) {
+          const feature = features[0];
           const drawer = Drawer(feature.properties.heroimg, feature.properties.name, feature.properties.description, feature.properties.link1);
           drawer.addEventListener('click', (e) => {
             if (e.target.id === 'detail-open' || e.target.id === 'drawer-banner') {
@@ -478,7 +617,7 @@
               });
               container.appendChild(detail)
             };
-            if (e.target.id === 'drawer-close-button') {
+            if (e.target.id === 'drawer-close-button' || e.target.id === 'drawer-bottom-close') {
               removeChildren(container);
             };
           });
@@ -514,34 +653,34 @@
 <body>
   <div id="map" class="map"></div>
   <div id="legend-container">
-    <div id="legend">Legend</div>
+    <div id="legend">Landmarks</div>
     <div id="legend-content">
-      <br>
-    <div class="legend-item unselectable" onclick="toggleFeature(map, 'archeological')">
-      <div class="legend-badge active sites" id="archeological"></div> Archeological Sites </div>
-    <div class="legend-item unselectable" onclick="toggleFeature(map, 'culture')">
-      <div class="legend-badge active institutes" id="culture"></div> Cultural Institutions </div>
-    <div class="legend-item unselectable" onclick="toggleFeature(map, 'parks')">
-      <div class="legend-badge active parks" id="parks"></div>  Parks </div>
-    <div class="legend-item unselectable" onclick="toggleFeature(map, 'waterways')">
-      <div class="legend-badge active water" id="waterways"></div> Waterways & Bodies of Water</div>
-    <div class="legend-item unselectable" onclick="toggleFeature(map, 'monuments')">
-      <div class="legend-badge active monuments " id="monuments"></div> Monuments</div>
-    <div class="legend-item unselectable" onclick="toggleFeature(map, 'lighthouses-wrecks')">
-      <div class="legend-badge active lighthouses-wrecks" id="lighthouses-wrecks"></div> Lighthouses & Wrecks</div>
-    <div class="legend-item unselectable" onclick="toggleFeature(map, 'historic-districts')">
-      <div class="legend-badge active historic-district" id="historic-districts"></div> Historic Districts</div>
-    <div class="legend-item unselectable" onclick="toggleFeature(map, 'nature')">
-      <div class="legend-badge active nature" id="nature"></div> Nature</div>
-    <div class="legend-item unselectable" onclick="toggleFeature(map, 'transportation-energy')">
-      <div class="legend-badge active transportation-energy" id="transportation-energy"></div> Transportation and Energy</div>
-     <hr>
-   <div class="legend-item unselectable" onclick="toggleLayer(map, 'native-lands')">
-      <div class="legend-badge native-lands" id="native-lands"></div> Native Lands</div>
+      <div class="legend-item unselectable" onclick="toggleFeature(map, 'archeological')" style="margin-top: 22px;">
+        <div class="landmark-badge active sites" id="archeological"></div> Archeological Sites </div>
+      <div class="legend-item unselectable" onclick="toggleFeature(map, 'culture')">
+        <div class="landmark-badge active institutes" id="culture"></div> Cultural Institutions </div>
+      <div class="legend-item unselectable" onclick="toggleFeature(map, 'parks')">
+        <div class="landmark-badge active parks" id="parks"></div>  Parks </div>
+      <div class="legend-item unselectable" onclick="toggleFeature(map, 'waterways')">
+        <div class="landmark-badge active water" id="waterways"></div> Waterways & Bodies of Water</div>
+      <div class="legend-item unselectable" onclick="toggleFeature(map, 'monuments')">
+        <div class="landmark-badge active monuments " id="monuments"></div> Monuments</div>
+      <div class="legend-item unselectable" onclick="toggleFeature(map, 'lighthouses-wrecks')">
+        <div class="landmark-badge active lighthouses-wrecks" id="lighthouses-wrecks"></div> Lighthouses & Wrecks</div>
+      <div class="legend-item unselectable" onclick="toggleFeature(map, 'historic-districts')">
+        <div class="landmark-badge active historic-district" id="historic-districts"></div> Historic Districts</div>
+      <div class="legend-item unselectable" onclick="toggleFeature(map, 'nature')">
+        <div class="landmark-badge active nature" id="nature"></div> Nature</div>
+      <div class="legend-item unselectable" onclick="toggleFeature(map, 'transportation-energy')">
+        <div class="landmark-badge active transportation-energy" id="transportation-energy"></div> Transportation and Energy</div>
+    </div> 
+    <div class="overlay-content">
+      <div class="overlay-item unselectable" onclick="toggleLayer(map, 'native-lands')">
+        Native Lands <div class="overlay-badge native-lands" id="native-lands"></div>
+      </div>
+      <div class="overlay-item unselectable" onclick="toggleLayer(map, 'mapbox-satellite')">
+       Satellite <div class="overlay-badge satellite" id="mapbox-satellite"></div>  </div>
     </div>
-    <div class="legend-item unselectable" onclick="toggleLayer(map, 'mapbox-satellite')">
-      <div class="legend-badge satellite" id="mapbox-satellite"></div> Satellite View </div>
-  </div>
   <!--<img id='compass-terrain' class="compass-terrain" src="https://i.postimg.cc/kDKfGrFH/terrain.png"> -->
  <img id='compass' class="compass" src="https://i.postimg.cc/GTFQ5YmR/compass.png">
 </body>
