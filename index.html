@@ -403,6 +403,7 @@
       align-items      : center;
       gap              : 4px;
       padding          : 5px 6px;
+      box-sizing       : border-box;
       background-color : rgba(248, 246, 241, 0.92);
       backdrop-filter  : blur(6px);
       border           : 1px solid rgba(120, 85, 58, 0.14);
@@ -414,7 +415,9 @@
 
     .overlay-item {
       display          : flex;
+      flex             : 1;
       align-items      : center;
+      justify-content  : center;
       gap              : 8px;
       padding          : 6px 10px;
       border-radius    : 5px;
@@ -749,8 +752,22 @@
       const overlay = document.createElement('div');
       document.body.appendChild(overlay);
 
-      const legend  = document.getElementById('legend');
-      const content = document.getElementById('legend-content');
+      const legendContainer = document.getElementById('legend-container');
+      const legend          = document.getElementById('legend');
+      const content         = document.getElementById('legend-content');
+      const overlayBox      = document.querySelector('.overlay-content');
+
+      const syncOverlayWidth = () => {
+        if (!overlayBox || !legendContainer) return;
+        overlayBox.style.width = window.innerWidth > 640
+          ? legendContainer.getBoundingClientRect().width + 'px'
+          : '';
+      };
+
+      syncOverlayWidth();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncOverlayWidth);
+      }
 
       legend.addEventListener('click', () => {
         const isOpen = legend.classList.toggle('active');
@@ -759,6 +776,7 @@
       });
 
       window.addEventListener('resize', () => {
+        syncOverlayWidth();
         if (legend.classList.contains('active')) {
           content.style.height = 'auto';
           content.style.height = content.scrollHeight + 'px';
