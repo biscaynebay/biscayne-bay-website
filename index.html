@@ -837,18 +837,122 @@
         }
       });
 
+      const iconImageExpr = ['match', ['get', 'poitype'],
+        'archeological'         , 'archeological_site',
+        'culture'               , 'culture',
+        'lighthouses-wrecks'    , 'lighthouses_wrecks',
+        'monuments'             , 'monuments',
+        'nature'                , 'nature',
+        'parks'                 , 'parks',
+        'transportation-energy' , 'transport_energy',
+        'waterways'             , 'water_park',
+        'historic-districts'    , 'historic_sites',
+        'parks'];
+
+      const supportsHover = window.matchMedia('(hover: hover)').matches;
+      let baseIconSize    = 1;
+      let hoveredIconName = null;
+      let hoverScale      = 1;
+      let hoverRaf        = null;
+      let mapLoaded       = false;
+
+      const scaleBaseSize = (base, mult) => {
+        if (typeof base === 'number') return base * mult;
+        if (Array.isArray(base) && base[0] === 'interpolate') {
+          const out = base.slice(0, 3);
+          for (let i = 3; i < base.length; i += 2) {
+            out.push(base[i], typeof base[i + 1] === 'number' ? base[i + 1] * mult : ['*', base[i + 1], mult]);
+          }
+          return out;
+        }
+        if (Array.isArray(base) && base[0] === 'step') {
+          const out = [base[0], base[1], typeof base[2] === 'number' ? base[2] * mult : ['*', base[2], mult]];
+          for (let i = 3; i < base.length; i += 2) {
+            out.push(base[i], typeof base[i + 1] === 'number' ? base[i + 1] * mult : ['*', base[i + 1], mult]);
+          }
+          return out;
+        }
+        return ['*', base, mult];
+      };
+
+      const easeOutBack = (t) => {
+        const c1 = 2.1;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+      const animateHoverScale = (from, to, duration, ease, onDone) => {
+        if (hoverRaf) cancelAnimationFrame(hoverRaf);
+        const start = performance.now();
+        const step  = (now) => {
+          const t     = Math.min(1, (now - start) / duration);
+          hoverScale  = from + (to - from) * ease(t);
+          map.setLayoutProperty('poi-hover', 'icon-size', scaleBaseSize(baseIconSize, hoverScale));
+          if (t < 1) {
+            hoverRaf = requestAnimationFrame(step);
+          } else {
+            hoverRaf = null;
+            if (onDone) onDone();
+          }
+        };
+        hoverRaf = requestAnimationFrame(step);
+      };
+
+      const setHoveredIcon = (feature) => {
+        if (!supportsHover || !mapLoaded) return;
+        const nextName = feature ? (feature.properties.name || null) : null;
+        if (nextName === hoveredIconName) return;
+        const src = map.getSource('poi-hover');
+        if (!src) return;
+
+        if (feature && nextName) {
+          const sameFeature = hoveredIconName === null && hoverScale > 1.01;
+          hoveredIconName   = nextName;
+          src.setData({
+            type     : 'FeatureCollection',
+            features : [{
+              type       : 'Feature',
+              geometry   : feature.geometry,
+              properties : { poitype: feature.properties.poitype }
+            }]
+          });
+          animateHoverScale(sameFeature ? hoverScale : 1, 2, 220, easeOutBack);
+        } else {
+          hoveredIconName = null;
+          animateHoverScale(hoverScale, 1, 140, easeOutCubic, () => {
+            if (!hoveredIconName) {
+              src.setData({ type: 'FeatureCollection', features: [] });
+            }
+          });
+        }
+      };
+
       map.on('load', (_) => {
-        map.setLayoutProperty('places-of-interest', 'icon-image', ['match', ['get', 'poitype'],
-          'archeological'         , 'archeological_site',
-          'culture'               , 'culture',
-          'lighthouses-wrecks'    , 'lighthouses_wrecks',
-          'monuments'             , 'monuments',
-          'nature'                , 'nature',
-          'parks'                 , 'parks',
-          'transportation-energy' , 'transport_energy',
-          'waterways'             , 'water_park',
-          'historic-districts'    , 'historic_sites',
-          'parks']);
+        mapLoaded = true;
+        const styleIconSize = map.getLayoutProperty('places-of-interest', 'icon-size');
+        if (styleIconSize !== undefined) baseIconSize = styleIconSize;
+        map.setLayoutProperty('places-of-interest', 'icon-anchor', 'center');
+        map.setLayoutProperty('places-of-interest', 'icon-image', iconImageExpr);
+
+        map.addSource('poi-hover', {
+          type : 'geojson',
+          data : { type: 'FeatureCollection', features: [] }
+        });
+
+        map.addLayer({
+          id     : 'poi-hover',
+          type   : 'symbol',
+          source : 'poi-hover',
+          layout : {
+            'icon-image'            : iconImageExpr,
+            'icon-size'             : baseIconSize,
+            'icon-anchor'           : 'center',
+            'icon-allow-overlap'    : true,
+            'icon-ignore-placement' : true
+          }
+        });
       });
 
       let activeTip = null;
@@ -904,11 +1008,13 @@
           if (activeTip.textContent !== name) {
             activeTip.textContent = name;
           }
+          setHoveredIcon(features[0]);
           positionTip(activeTip, e.point.x, e.point.y);
           map.getCanvas().style.cursor = 'pointer';
         } else {
           clearTimeout(hoverPreloadTimer);
           hoverPreloadUrl              = null;
+          setHoveredIcon(null);
           map.getCanvas().style.cursor = '';
           if (activeTip) {
             removeChildren(overlay);
@@ -920,6 +1026,7 @@
       map.getCanvas().addEventListener('mouseleave', () => {
         clearTimeout(hoverPreloadTimer);
         hoverPreloadUrl              = null;
+        setHoveredIcon(null);
         map.getCanvas().style.cursor = '';
         if (activeTip) {
           removeChildren(overlay);
