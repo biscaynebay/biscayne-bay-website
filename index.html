@@ -161,6 +161,11 @@
       to   { transform : translateX(0); }
     }
 
+    @keyframes slide-out {
+      from { transform : translateX(0); }
+      to   { transform : translateX(-100%); }
+    }
+
     .drawer {
       position           : fixed;
       display            : flex;
@@ -187,6 +192,11 @@
 
     .drawer.slide {
       animation : slide 0.3s ease-out forwards;
+    }
+
+    .drawer.slide-out {
+      animation      : slide-out 0.3s ease-in forwards;
+      pointer-events : none;
     }
 
     .map {
@@ -815,16 +825,31 @@
       let clickSeq            = 0;
       let drawerHistoryPushed = false;
 
-      const closeDrawer = (fromHistory = false) => {
+      const closeDrawer = (fromHistory = false, immediate = false) => {
         clickSeq++;
-        if (!container.firstChild) return;
-        removeChildren(container);
+        const drawer = container.firstChild;
+        if (!drawer) return;
         if (drawerHistoryPushed) {
           drawerHistoryPushed = false;
           if (!fromHistory) {
             try { history.back(); } catch (_) {}
           }
         }
+        if (immediate) {
+          removeChildren(container);
+          return;
+        }
+        if (drawer.classList.contains('slide-out')) return;
+        drawer.classList.remove('slide');
+        drawer.classList.add('slide-out');
+        let cleaned = false;
+        const finish = () => {
+          if (cleaned) return;
+          cleaned = true;
+          if (drawer.parentNode === container) drawer.remove();
+        };
+        drawer.addEventListener('animationend', finish, { once: true });
+        setTimeout(finish, 340);
       };
 
       window.addEventListener('popstate', () => {
@@ -969,7 +994,7 @@
         const feature      = features[0];
         const preloadedImg = await waitForImage(feature.properties.heroimg);
         if (seq !== clickSeq) return;
-        const wasOpen = Boolean(container.firstChild);
+        const wasOpen = Boolean(container.firstChild && !container.firstChild.classList.contains('slide-out'));
         removeChildren(container);
         if (!wasOpen) {
           try {
@@ -983,7 +1008,7 @@
             closeDrawer();
           }
         });
-        bindDrawerSwipe(drawer, () => closeDrawer());
+        bindDrawerSwipe(drawer, () => closeDrawer(false, true));
         container.appendChild(drawer);
       });
 
